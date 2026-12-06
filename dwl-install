@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Variables
 REPO_RAW_BASE="https://raw.githubusercontent.com/Joshua0369/Artix-dotfiles/main/config/dwl"
 BUILD_DIR="$HOME/.local/src"
 BIN_DIR="$HOME/.local/bin"
 ZSHRC="$HOME/.zshrc"
 
-echo "==> Installing build dependencies (Artix/Arch)..."
+echo "==> Installing build dependencies..."
 sudo pacman -S --needed --noconfirm \
     base-devel git meson ninja pkgconf \
     wayland wayland-protocols wlroots0.20 \
@@ -15,42 +14,30 @@ sudo pacman -S --needed --noconfirm \
     xorg-xwayland libxcb xcb-util-wm \
     curl
 
-# Ensure target directories exist
 mkdir -p "$BUILD_DIR" "$BIN_DIR"
 
 echo "==> Building and installing wmenu..."
-cd "$BUILD_DIR"
-rm -rf wmenu
-git clone https://codeberg.org/adnano/wmenu.git
-cd wmenu
-meson setup build
-ninja -C build
-sudo ninja -C build install
+rm -rf "$BUILD_DIR/wmenu"
+git clone https://codeberg.org/adnano/wmenu.git "$BUILD_DIR/wmenu"
+meson setup "$BUILD_DIR/wmenu/build" "$BUILD_DIR/wmenu"
+ninja -C "$BUILD_DIR/wmenu/build"
+sudo ninja -C "$BUILD_DIR/wmenu/build" install
 
 echo "==> Cloning latest dwl..."
-cd "$BUILD_DIR"
-rm -rf dwl
-git clone https://codeberg.org/dwl/dwl.git
-cd dwl
+rm -rf "$BUILD_DIR/dwl"
+git clone https://codeberg.org/dwl/dwl.git "$BUILD_DIR/dwl"
+cd "$BUILD_DIR/dwl"
 
 echo "==> Fetching custom config.h..."
 curl -fL "$REPO_RAW_BASE/config.h" -o config.h
 
-echo "==> Patching config.h for latest dwl compatibility (snap & axes)..."
-if ! grep -q "unsigned int snap" config.h; then
-    sed -i 's/^static const int sloppyfocus/static const unsigned int snap = 32;\nstatic const int sloppyfocus/' config.h
+echo "==> Patching config.h for dwl 0.10-dev compatibility..."
+if ! grep -qE '\bsnap\b' config.h; then
+    printf '\nstatic const unsigned int snap = 32; /* snap pixel */\n' >> config.h
 fi
 
-if ! grep -q "axes\[\]" config.h; then
-    cat << 'EOF' >> config.h
-
-/* Added for dwl 0.10-dev compatibility */
-static const Axis axes[] = {
-	/* source        orientation                     direction        delta_multiplier */
-	{ -1,            WL_POINTER_AXIS_VERTICAL_SCROLL,   0,               1.0 },
-	{ -1,            WL_POINTER_AXIS_HORIZONTAL_SCROLL, 0,               1.0 },
-};
-EOF
+if ! grep -qE '\baxes\b' config.h && grep -qE 'static const Axis axes\[' config.def.h; then
+    awk '/^static const Axis axes\[/{flag=1} flag{print} /^\};/{if(flag){exit}}' config.def.h >> config.h
 fi
 
 echo "==> Enabling XWayland support in config.mk..."
@@ -71,10 +58,10 @@ chmod +x "$HOME/multi4windowsautoclicker.sh" \
          "$BIN_DIR/change-brightness.sh" \
          "$BIN_DIR/change-volume.sh"
 
-echo "==> Ensuring ~/.local/bin is in ~/.zshrc PATH..."
+echo "==> Configuring ~/.local/bin in ~/.zshrc..."
 touch "$ZSHRC"
 if ! grep -Fq 'export PATH="$HOME/.local/bin:$PATH"' "$ZSHRC"; then
     printf '\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$ZSHRC"
 fi
 
-echo "==> Done! Log out and back in so Zsh and dwl inherit the updated PATH."
+echo "==> Done! Reload Zsh (source ~/.zshrc) or re-login to apply PATH."
