@@ -31,7 +31,7 @@ cd "$BUILD_DIR/dwl"
 echo "==> Fetching custom config.h..."
 curl -fL "$REPO_RAW_BASE/config.h" -o config.h
 
-echo "==> Patching config.h for dwl 0.10-dev compatibility..."
+echo "==> Adding snap and axes for dwl 0.10-dev compatibility..."
 if ! grep -qE '\bsnap\b' config.h; then
     printf '\nstatic const unsigned int snap = 32; /* snap pixel */\n' >> config.h
 fi
