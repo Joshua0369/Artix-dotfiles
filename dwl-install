@@ -64,4 +64,4 @@ if ! grep -Fq 'export PATH="$HOME/.local/bin:$PATH"' "$ZSHRC"; then
     printf '\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$ZSHRC"
 fi
 
-echo "==> Done! Reload Zsh (source ~/.zshrc) or re-login to apply PATH."
+echo "==> Done! Run 'source ~/.zshrc' or re-login to update Zsh PATH."
