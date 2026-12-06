@@ -49,6 +49,17 @@ make clean
 make
 sudo make install
 
+echo "==> Creating Wayland session .desktop file for ly..."
+sudo mkdir -p /usr/share/wayland-sessions /usr/local/share/wayland-sessions
+sudo tee /usr/share/wayland-sessions/dwl.desktop > /dev/null << 'EOF'
+[Desktop Entry]
+Name=dwl
+Comment=dwm for Wayland
+Exec=/usr/local/bin/dwl
+Type=Application
+EOF
+sudo cp /usr/share/wayland-sessions/dwl.desktop /usr/local/share/wayland-sessions/dwl.desktop
+
 echo "==> Downloading helper scripts..."
 curl -fL "$REPO_RAW_BASE/multi4windowsautoclicker.sh" -o "$HOME/multi4windowsautoclicker.sh"
 curl -fL "$REPO_RAW_BASE/change-brightness.sh" -o "$BIN_DIR/change-brightness.sh"
@@ -64,4 +75,4 @@ if ! grep -Fq 'export PATH="$HOME/.local/bin:$PATH"' "$ZSHRC"; then
     printf '\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$ZSHRC"
 fi
 
-echo "==> Done! Run 'source ~/.zshrc' or re-login to update Zsh PATH."
+echo "==> Done! Run 'source ~/.zshrc' or re-login via ly."
