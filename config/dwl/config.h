@@ -90,7 +90,7 @@ static const uint32_t send_events_mode = LIBINPUT_CONFIG_SEND_EVENTS_ENABLED;
 LIBINPUT_CONFIG_ACCEL_PROFILE_FLAT
 LIBINPUT_CONFIG_ACCEL_PROFILE_ADAPTIVE
 */
-static const enum libinput_config_accel_profile accel_profile = LIBINPUT_CONFIG_ACCEL_PROFILE_ADAPTIVE;
+static const enum libinput_config_accel_profile accel_profile = LIBINPUT_CONFIG_ACCEL_PROFILE_FLAT;
 static const double accel_speed = 0.0;
 
 /* You can choose between:
@@ -113,7 +113,7 @@ static const enum libinput_config_tap_button_map button_map = LIBINPUT_CONFIG_TA
 
 /* commands */
 static const char *termcmd[]    = { "alacritty", NULL };
-static const char *menucmd[]    = { "wmenu-run", NULL };
+static const char *menucmd[] = { "sh", "-c", "pkill wofi || wofi --show drun", NULL };
 static const char *browsercmd[] = { "vivaldi", NULL };
 static const char *briupcmd[]   = { "/home/j/.local/bin/change-brightness.sh", "+1%", NULL };
 static const char *bridowncmd[] = { "/home/j/.local/bin/change-brightness.sh", "1%-", NULL };
@@ -194,4 +194,13 @@ static const Button buttons[] = {
     { MODKEY, BTN_LEFT,   moveresize,     {.ui = CurMove} },
     { MODKEY, BTN_MIDDLE, togglefloating, {0} },
     { MODKEY, BTN_RIGHT,  moveresize,     {.ui = CurResize} },
+};
+
+static const unsigned int snap = 32; /* snap pixel */
+static const Axis axes[] = {
+	/* example of volume control:
+	{ MODKEY, AxisUp,   spawn, SHCMD("volume-up_EXAMPLE") },
+	{ MODKEY, AxisDown, spawn, SHCMD("volume-down_EXAMPLE") }, */
+	{ 0, 0, NULL, {0} },
+	/* does nothing, but the array cannot be empty */
 };
